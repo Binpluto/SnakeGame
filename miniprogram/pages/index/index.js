@@ -44,7 +44,13 @@ Page({
   navigateToGomoku() {
     wx.navigateTo({
       url: '/pages/gomoku/gomoku'
-    })
+    });
+  },
+
+  navigateToBubble() {
+    wx.navigateTo({
+      url: '/pages/bubble/bubble'
+    });
   },
 
   getUserProfile(e) {

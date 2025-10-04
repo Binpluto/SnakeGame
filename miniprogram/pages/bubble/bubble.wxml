@@ -1,0 +1,171 @@
+<!--bubble.wxml-->
+<view class="container">
+  <!-- 游戏标题 -->
+  <view class="game-header">
+    <text class="game-title">泡泡龙</text>
+    <view class="language-switch">
+      <button class="lang-btn {{currentLanguage === 'zh' ? 'active' : ''}}" bindtap="switchLanguage" data-lang="zh">中文</button>
+      <button class="lang-btn {{currentLanguage === 'en' ? 'active' : ''}}" bindtap="switchLanguage" data-lang="en">English</button>
+    </view>
+  </view>
+
+  <!-- 游戏信息面板 -->
+  <view class="game-info">
+    <view class="info-item">
+      <text class="info-label">{{texts.score}}</text>
+      <text class="info-value">{{gameState.score}}</text>
+    </view>
+    <view class="info-item">
+      <text class="info-label">{{texts.level}}</text>
+      <text class="info-value">{{gameState.level}}</text>
+    </view>
+    <view class="info-item">
+      <text class="info-label">{{texts.shots}}</text>
+      <text class="info-value">{{gameState.maxShots > 0 ? gameState.maxShots - gameState.shots : '∞'}}</text>
+    </view>
+  </view>
+
+  <!-- 游戏画布区域 -->
+  <view class="game-area">
+    <canvas 
+      type="2d"
+      id="gameCanvas" 
+      class="game-canvas"
+      bindtouchstart="handleTouchStart"
+      bindtouchmove="handleTouchMove"
+      bindtouchend="handleTouchEnd"
+      disable-scroll="true">
+    </canvas>
+    
+    <!-- 下一个泡泡预览 -->
+    <view class="next-bubble-container">
+      <text class="next-bubble-label">{{texts.next}}</text>
+      <view class="next-bubble" style="background-color: {{nextBubbleColor}};"></view>
+    </view>
+  </view>
+
+  <!-- 游戏控制按钮 -->
+  <view class="game-controls">
+      <button class="control-btn" bindtap="newGame">{{texts.newGame}}</button>
+      <button class="control-btn" bindtap="togglePause">{{gameState.isPaused ? texts.resume : texts.pause}}</button>
+      <button class="control-btn" bindtap="showHelp">{{texts.help}}</button>
+      <button class="control-btn" bindtap="showRankList">排行榜</button>
+      <button class="control-btn" open-type="share">分享游戏</button>
+      <button class="control-btn" bindtap="backToIndex">{{texts.backToGames}}</button>
+    </view>
+
+  <!-- 触摸控制提示 -->
+  <view class="touch-controls" wx:if="{{!gameState.isGameOver}}">
+    <text class="touch-instruction">{{texts.touchInstruction}}</text>
+  </view>
+  
+  <!-- Banner广告 -->
+  <view class="ad-banner">
+    <ad unit-id="adunit-xxxxxxxxxxxxxxxx" ad-intervals="30"></ad>
+  </view>
+</view>
+
+<!-- 游戏结束弹窗 -->
+<view class="modal {{gameState.isGameOver ? 'show' : ''}}" wx:if="{{gameState.isGameOver}}">
+  <view class="modal-content">
+    <text class="modal-title">{{texts.gameOver}}</text>
+    <view class="final-stats">
+      <text class="stat-item">{{texts.finalScore}}: {{gameState.score}}</text>
+      <text class="stat-item">{{texts.finalLevel}}: {{gameState.level}}</text>
+    </view>
+    <!-- 激励视频广告 -->
+    <view class="ad-section">
+      <text class="ad-hint">观看广告获得额外奖励</text>
+      <button class="modal-btn btn-ad" bindtap="showRewardedVideoAd">观看广告复活</button>
+    </view>
+    <view class="modal-buttons">
+      <button class="modal-btn" bindtap="playAgain">{{texts.playAgain}}</button>
+      <button class="modal-btn" bindtap="backToIndex">{{texts.backToMenu}}</button>
+    </view>
+  </view>
+</view>
+
+<!-- 暂停弹窗 -->
+<view class="modal {{gameState.isPaused && !gameState.isGameOver ? 'show' : ''}}" wx:if="{{gameState.isPaused && !gameState.isGameOver}}">
+  <view class="modal-content">
+    <text class="modal-title">{{texts.gamePaused}}</text>
+    <view class="modal-buttons">
+      <button class="modal-btn" bindtap="togglePause">{{texts.resume}}</button>
+      <button class="modal-btn" bindtap="restartGame">{{texts.restart}}</button>
+    </view>
+  </view>
+</view>
+
+<!-- 帮助弹窗 -->
+<view class="modal {{showHelpModal ? 'show' : ''}}" wx:if="{{showHelpModal}}">
+  <view class="modal-content help-modal">
+    <text class="modal-title">{{texts.gameHelp}}</text>
+    <scroll-view class="help-content" scroll-y="true">
+      <view class="help-section">
+        <text class="help-subtitle">{{texts.objective}}</text>
+        <text class="help-text">{{texts.objectiveText}}</text>
+      </view>
+      
+      <view class="help-section">
+        <text class="help-subtitle">{{texts.controls}}</text>
+        <text class="help-text">• {{texts.control1}}</text>
+        <text class="help-text">• {{texts.control2}}</text>
+        <text class="help-text">• {{texts.control3}}</text>
+        <text class="help-text">• {{texts.control4}}</text>
+      </view>
+      
+      <view class="help-section">
+        <text class="help-subtitle">{{texts.tips}}</text>
+        <text class="help-text">• {{texts.tip1}}</text>
+        <text class="help-text">• {{texts.tip2}}</text>
+        <text class="help-text">• {{texts.tip3}}</text>
+      </view>
+    </scroll-view>
+    <view class="modal-buttons">
+      <button class="modal-btn" bindtap="hideHelp">{{texts.close}}</button>
+    </view>
+  </view>
+</view>
+
+<!-- 关卡完成弹窗 -->
+<view class="modal {{showLevelComplete ? 'show' : ''}}" wx:if="{{showLevelComplete}}">
+  <view class="modal-content">
+    <text class="modal-title">{{texts.levelComplete}}</text>
+    <view class="level-stats">
+      <text class="stat-item">{{texts.levelScore}}: {{levelScore}}</text>
+      <text class="stat-item">{{texts.bonus}}: {{bonusScore}}</text>
+    </view>
+    <view class="modal-buttons">
+      <button class="modal-btn" bindtap="nextLevel">{{texts.nextLevel}}</button>
+    </view>
+  </view>
+</view>
+
+<!-- 排行榜弹窗 -->
+<view class="modal {{showRankModal ? 'show' : ''}}" wx:if="{{showRankModal}}">
+  <view class="modal-content rank-modal">
+    <text class="modal-title">排行榜</text>
+    <view class="rank-tabs">
+      <view class="rank-tab {{rankTab === 'today' ? 'active' : ''}}" bindtap="switchRankTab" data-tab="today">今日</view>
+      <view class="rank-tab {{rankTab === 'week' ? 'active' : ''}}" bindtap="switchRankTab" data-tab="week">本周</view>
+      <view class="rank-tab {{rankTab === 'all' ? 'active' : ''}}" bindtap="switchRankTab" data-tab="all">总榜</view>
+    </view>
+    <scroll-view class="rank-list" scroll-y="true">
+      <view class="rank-item" wx:for="{{rankList}}" wx:key="index">
+        <view class="rank-number">{{index + 1}}</view>
+        <image class="rank-avatar" src="{{item.avatar || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+        <view class="rank-info">
+          <text class="rank-name">{{item.nickname || '匿名玩家'}}</text>
+          <text class="rank-score">{{item.score}}分</text>
+        </view>
+        <view class="rank-level">第{{item.level}}关</view>
+      </view>
+    </scroll-view>
+    <view class="my-rank">
+      <text>我的排名: 第{{myRank}}名 | 最高分: {{myBestScore}}分</text>
+    </view>
+    <view class="modal-buttons">
+      <button class="modal-btn" bindtap="hideRankModal">关闭</button>
+    </view>
+  </view>
+</view>
