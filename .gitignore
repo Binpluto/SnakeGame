@@ -1,0 +1,17 @@
+# Private credentials and local developer state
+.env
+.env.*
+!.env.example
+/miniprogram-config.json
+/project.private.config.json
+/miniprogram/project.private.config.json
+/server/.jwt-secret
+# Runtime records stay on the running host, never in source control.
+/server/users.json
+/server/points-records.json
+/server/leaderboard.json
+/server/snake-leaderboard.json
+/server/tetris-leaderboard.json
+/server/visit-count.json
+node_modules/
+.DS_Store

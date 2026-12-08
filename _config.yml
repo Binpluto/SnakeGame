@@ -1,0 +1,13 @@
+# GitHub Pages serves the game assets, never backend files or private configuration.
+exclude:
+  - server
+  - node_modules
+  - miniprogram-config.json
+  - miniprogram-config.example.json
+  - project.config.json
+  - project.private.config.json
+  - miniprogram
+  - package.json
+  - package-lock.json
+  - tests
+  - SECURITY-MAINTENANCE.md

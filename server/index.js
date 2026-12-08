@@ -31,8 +31,31 @@ const POINTS_CONFIG = {
 app.use(cors());
 app.use(express.json());
 
-// 提供静态文件服务
-app.use(express.static(path.join(__dirname, '..')));
+// Serve game assets without exposing backend code, runtime records or credentials.
+app.use((req, res, next) => {
+    let requestPath;
+    try {
+        requestPath = decodeURIComponent(req.path).replace(/\\/g, '/');
+    } catch {
+        return res.sendStatus(400);
+    }
+    const segments = requestPath.split('/').filter(Boolean);
+    const privateDirectories = new Set(['server', 'node_modules', 'tests']);
+    const privateFiles = new Set([
+        'miniprogram-config.json', 'miniprogram-config.example.json',
+        'project.config.json', 'project.private.config.json',
+        'package.json', 'package-lock.json'
+    ]);
+    if (
+        segments.some(segment => segment.startsWith('.')) ||
+        segments.some(segment => privateDirectories.has(segment.toLowerCase())) ||
+        segments.some(segment => privateFiles.has(segment.toLowerCase()))
+    ) {
+        return res.sendStatus(404);
+    }
+    next();
+});
+app.use(express.static(path.join(__dirname, '..'), { dotfiles: 'deny' }));
 
 // 设置根路径重定向到游戏选择界面
 app.get('/', (req, res) => {
